@@ -1,0 +1,103 @@
+﻿@model SmartPurchase.Models.DemandeAchat
+@{
+    ViewData["Title"] = $"Détails - {Model.Reference}";
+    var badgeStatut = Model.Statut switch
+    {
+        "En attente" => "sp-badge-attente",
+        "Validée" => "sp-badge-validee",
+        "Refusée" => "sp-badge-refusee",
+        "Commandée" => "sp-badge-commandee",
+        "Terminée" => "sp-badge-terminee",
+        _ => "bg-secondary text-white"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="sp-title mb-0">Demande @Model.Reference</h3>
+        <small class="text-muted">Créée le @Model.DateDemande.ToString("dd/MM/yyyy à HH:mm")</small>
+    </div>
+    <span class="badge rounded-pill px-3 py-2 fs-6 @badgeStatut">@Model.Statut</span>
+</div>
+
+<div class="sp-card p-4 mb-4">
+    <partial name="_DemandeStepper" model="Model.Statut" />
+</div>
+
+@if (Model.Statut == "Refusée" && !string.IsNullOrEmpty(Model.MotifRefus))
+{
+    <div class="alert alert-danger shadow-sm">
+        <strong>Motif du refus :</strong> @Model.MotifRefus
+    </div>
+}
+
+<div class="sp-card mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <small class="text-muted d-block">Demandeur</small>
+                <strong>@Model.Employe?.NomComplet</strong>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted d-block">Service</small>
+                <strong>@(Model.Employe?.Service?.Nom ?? "-")</strong>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted d-block">Priorité</small>
+                <strong>@Model.Priorite</strong>
+            </div>
+            <div class="col-md-8">
+                <small class="text-muted d-block">Motif</small>
+                <strong>@Model.Motif</strong>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted d-block">Traité par</small>
+                <strong>@(Model.Responsable?.NomComplet ?? "En attente de validation")</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="sp-card mb-4">
+    <div class="card-header bg-white fw-bold py-3 border-bottom" style="color:#6b1525;">Produits demandés</div>
+    <div class="table-responsive">
+        <table class="table sp-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Référence</th>
+                    <th>Désignation</th>
+                    <th>Prix estimatif</th>
+                    <th>Quantité</th>
+                    <th class="text-end">Sous-total estimé</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ligne in Model.Lignes)
+                {
+                    var prix = ligne.Produit?.PrixEstimatif ?? 0;
+                    var sousTotal = prix * ligne.QuantiteDemandee;
+                    <tr>
+                        <td>@ligne.Produit?.Reference</td>
+                        <td class="fw-semibold">@ligne.Produit?.Designation</td>
+                        <td>@prix.ToString("N2") DH</td>
+                        <td>@ligne.QuantiteDemandee</td>
+                        <td class="text-end">@sousTotal.ToString("N2") DH</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot class="table-light">
+                <tr>
+                    <th colspan="4" class="text-end">Total estimé :</th>
+                    <th class="text-end" style="color:#6b1525;">
+                        @Model.CalculerMontantEstime().ToString("N2") DH
+                    </th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+@if (User.IsInRole("Employe"))
+{
+    <a asp-action="MesDemandes" class="btn sp-btn-outline">&larr; Retour à mes demandes</a>
+}

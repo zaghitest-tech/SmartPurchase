@@ -1,0 +1,77 @@
+@model string
+@{
+    var statut = Model ?? "En attente";
+    bool isRefused = statut == "Refusée";
+    int currentStep = statut switch
+    {
+        "En attente" => 1,
+        "Validée" => 2,
+        "Refusée" => 2,
+        "Commandée" => 3,
+        "Terminée" => 4,
+        _ => 1
+    };
+
+    var steps = new[]
+    {
+        new { Number = 1, Label = "En attente" },
+        new { Number = 2, Label = isRefused ? "Refusée" : "Validée" },
+        new { Number = 3, Label = "Commandée" },
+        new { Number = 4, Label = "Terminée" }
+    };
+}
+
+<div class="sp-stepper" role="list" aria-label="Progression de la demande">
+    @for (int i = 0; i < steps.Length; i++)
+    {
+        var step = steps[i];
+        bool stepIsRefused = isRefused && step.Number == 2;
+        bool stepIsDone = !stepIsRefused && (isRefused ? step.Number < 2 : step.Number <= currentStep);
+        bool stepIsCurrent = !isRefused && step.Number == currentStep;
+
+        string circleClass = stepIsRefused
+            ? "sp-step-circle sp-step-refused"
+            : stepIsCurrent
+                ? "sp-step-circle sp-step-done sp-step-current"
+                : stepIsDone
+                    ? "sp-step-circle sp-step-done"
+                    : "sp-step-circle";
+
+        string labelClass = stepIsRefused
+            ? "sp-step-label text-danger fw-bold"
+            : stepIsCurrent
+                ? "sp-step-label sp-title fw-bold"
+                : stepIsDone
+                    ? "sp-step-label text-dark fw-medium"
+                    : "sp-step-label text-muted";
+
+        <div class="sp-step" role="listitem">
+            <div class="@circleClass">
+                @if (stepIsRefused)
+                {
+                    <svg width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2.5" viewBox="0 0 24 24">
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                }
+                else if (stepIsDone)
+                {
+                    <svg width="16" height="16" fill="none" stroke="#dfb065" stroke-width="2.6" viewBox="0 0 24 24">
+                        <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                }
+                else
+                {
+                    <span>@step.Number</span>
+                }
+            </div>
+            <div class="@labelClass">@step.Label</div>
+        </div>
+
+        @if (i < steps.Length - 1)
+        {
+            bool lineActive = !isRefused ? step.Number < currentStep : step.Number == 1;
+            <div class="sp-step-line @(lineActive ? "sp-step-line-active" : "")"></div>
+        }
+    }
+</div>

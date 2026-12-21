@@ -1,0 +1,259 @@
+﻿@using System.Security.Claims
+@using SmartPurchase.Models
+@{
+    ViewData["Title"] = "Accueil";
+    ViewData["BodyClass"] = "sp-md-body";
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "";
+    var dernieresDemandes = ViewBag.DernieresDemandes as List<DemandeAchat> ?? new List<DemandeAchat>();
+}
+
+<section class="sp-home-hero">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h2 class="fw-bold mb-2 text-white">Bienvenue sur SmartPurchase, @User.Identity?.Name</h2>
+            <p class="mb-0 text-white-50">
+                @if (role == "Employe")
+                {
+                    <span>Créez vos demandes d'achat et suivez leur validation en temps réel.</span>
+                }
+                else
+                {
+                    <span>Gestion des demandes d'achat, validations, commandes et suivi de stock.</span>
+                }
+            </p>
+        </div>
+        <div class="col-md-4 d-none d-md-flex justify-content-end">
+            <svg width="210" height="120" viewBox="0 0 220 126" fill="none" aria-hidden="true">
+                <circle cx="132" cy="56" r="46" fill="rgba(255,255,255,0.08)" />
+                <!-- Checklist card -->
+                <rect x="40" y="18" width="56" height="44" rx="7" fill="#ffffff" fill-opacity="0.95" />
+                <line x1="50" y1="30" x2="78" y2="30" stroke="#6B0F1A" stroke-width="3" stroke-linecap="round" />
+                <circle cx="84" cy="30" r="2.8" fill="#D4A24C" />
+                <line x1="50" y1="40" x2="76" y2="40" stroke="#D8CFC2" stroke-width="2.5" stroke-linecap="round" />
+                <circle cx="84" cy="40" r="2.8" fill="#2F9E62" />
+                <line x1="50" y1="50" x2="72" y2="50" stroke="#D8CFC2" stroke-width="2.5" stroke-linecap="round" />
+                <circle cx="84" cy="50" r="2.8" fill="#6B0F1A" />
+                <!-- Calendar icon -->
+                <rect x="164" y="16" width="32" height="28" rx="5" fill="#FAF7F2" stroke="#D4A24C" stroke-width="1.5" />
+                <rect x="164" y="16" width="32" height="8" rx="4" fill="#D4A24C" />
+                <circle cx="173" cy="32" r="2" fill="#6B0F1A" />
+                <circle cx="180" cy="32" r="2" fill="#6B0F1A" />
+                <circle cx="187" cy="32" r="2" fill="#6B0F1A" />
+                <!-- Person & Laptop -->
+                <circle cx="132" cy="44" r="11" fill="#F2C8A4" />
+                <path d="M121 42 C121 32 143 32 143 42 C139 38 125 38 121 42 Z" fill="#3A0911" />
+                <path d="M112 86 C112 66 152 66 152 86 Z" fill="#ffffff" fill-opacity="0.92" />
+                <path d="M130 68 L134 68 L135 84 L129 84 Z" fill="#6B0F1A" />
+                <rect x="74" y="72" width="46" height="28" rx="4" fill="#F6F0E4" stroke="#E5DCCB" />
+                <rect x="30" y="99" width="164" height="8" rx="4" fill="#FAF7F2" fill-opacity="0.92" />
+                <!-- Sparkle -->
+                <path d="M26 42 L28 36 L30 42 L36 44 L30 46 L28 52 L26 46 L20 44 Z" fill="#D4A24C" />
+            </svg>
+        </div>
+    </div>
+</section>
+
+<div class="sp-home-overlap px-md-3">
+    @if (role == "Employe")
+    {
+        <div class="sp-md-card overflow-hidden mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 px-4 border-bottom bg-white">
+                <h5 class="fw-bold sp-title mb-0">Mes demandes récentes</h5>
+                <div class="d-flex align-items-center gap-2">
+                    <a asp-controller="Demandes" asp-action="Create" class="btn btn-sm sp-btn-primary">
+                        + Nouvelle demande
+                    </a>
+                    <a asp-controller="Demandes" asp-action="MesDemandes" class="btn btn-sm sp-btn-gold">
+                        Voir tout
+                    </a>
+                </div>
+            </div>
+
+            @if (!dernieresDemandes.Any())
+            {
+                <div class="p-4 text-center text-muted">
+                    Vous n'avez encore créé aucune demande d'achat. Cliquez sur <strong>Nouvelle demande</strong> pour commencer.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle sp-md-table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Référence</th>
+                                <th>Date</th>
+                                <th>Motif</th>
+                                <th>Priorité</th>
+                                <th>Statut</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in dernieresDemandes)
+                            {
+                                var rowStatutClass = d.Statut switch
+                                {
+                                    "En attente" => "sp-row-attente",
+                                    "Validée" => "sp-row-validee",
+                                    "Commandée" => "sp-row-commandee",
+                                    "Refusée" => "sp-row-refusee",
+                                    "Terminée" => "sp-row-terminee",
+                                    _ => ""
+                                };
+
+                                var pillStatutClass = d.Statut switch
+                                {
+                                    "En attente" => "sp-pill-attente",
+                                    "Validée" => "sp-pill-validee",
+                                    "Commandée" => "sp-pill-commandee",
+                                    "Refusée" => "sp-pill-refusee",
+                                    "Terminée" => "sp-pill-terminee",
+                                    _ => "sp-pill-normale"
+                                };
+
+                                <tr class="@rowStatutClass">
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="sp-doc-icon" aria-hidden="true">
+                                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                                    <polyline points="14 2 14 8 20 8" />
+                                                    <line x1="8" y1="13" x2="16" y2="13" />
+                                                    <line x1="8" y1="17" x2="13" y2="17" />
+                                                </svg>
+                                            </span>
+                                            <span class="fw-semibold">@d.Reference</span>
+                                        </div>
+                                    </td>
+                                    <td>@d.DateDemande.ToString("dd/MM/yyyy")</td>
+                                    <td>@d.Motif</td>
+                                    <td>
+                                        <span class="sp-pill @(d.Priorite == "Urgente" ? "sp-pill-urgente" : "sp-pill-normale")">
+                                            <span class="sp-pill-dot"></span>
+                                            <span>@d.Priorite</span>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="sp-pill @pillStatutClass">
+                                            <span class="sp-pill-dot"></span>
+                                            <span>@d.Statut</span>
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a asp-controller="Demandes" asp-action="Details" asp-route-id="@d.Id"
+                                           class="btn btn-sm sp-btn-details-outline">
+                                            Détails
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="sp-md-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="sp-icon-circle">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="12" y1="18" x2="12" y2="12"/>
+                                <line x1="9" y1="15" x2="15" y2="15"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold sp-title mb-1">Créer une demande</h5>
+                            <p class="text-muted small mb-0">Soumettre une nouvelle demande d'achat avec ses lignes produits.</p>
+                        </div>
+                    </div>
+                    <a asp-controller="Demandes" asp-action="Create" class="btn sp-btn-primary w-100">
+                        Nouvelle demande
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="sp-md-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="sp-icon-circle">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <polyline points="9 11 12 14 22 4"/>
+                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold sp-title mb-1">Suivre mes demandes</h5>
+                            <p class="text-muted small mb-0">Consulter l'état de vos demandes en cours ou archivées.</p>
+                        </div>
+                    </div>
+                    <a asp-controller="Demandes" asp-action="MesDemandes" class="btn sp-btn-outline w-100">
+                        Consulter mes demandes
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+    else if (role == "Responsable")
+    {
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="sp-md-card p-4 h-100">
+                    <h5 class="fw-bold sp-title">Validation des demandes</h5>
+                    <p class="text-muted">Examiner les demandes de votre service pour les valider ou refuser.</p>
+                    <span class="badge bg-secondary">Prochaine étape</span>
+                </div>
+            </div>
+        </div>
+    }
+    else if (role == "AgentAchat")
+    {
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="sp-md-card p-4 h-100">
+                    <h5 class="fw-bold sp-title">Fournisseurs &amp; Tarifs</h5>
+                    <p class="text-muted mb-0">Gérer les fournisseurs et comparer leurs prix.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="sp-md-card p-4 h-100">
+                    <h5 class="fw-bold sp-title">Commandes</h5>
+                    <p class="text-muted mb-0">Passer les bons de commande aux fournisseurs.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="sp-md-card p-4 h-100">
+                    <h5 class="fw-bold sp-title">Réceptions &amp; Stock</h5>
+                    <p class="text-muted mb-0">Enregistrer les livraisons et mettre à jour le stock.</p>
+                </div>
+            </div>
+        </div>
+    }
+    else if (role == "Administrateur")
+    {
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="sp-md-card p-4 h-100">
+                    <h5 class="fw-bold sp-title">Utilisateurs &amp; Rôles</h5>
+                    <p class="text-muted mb-0">Gérer les comptes des employés, responsables et agents.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="sp-md-card p-4 h-100">
+                    <h5 class="fw-bold sp-title">Services</h5>
+                    <p class="text-muted mb-0">Configurer les départements et leurs budgets annuels.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="sp-md-card p-4 h-100">
+                    <h5 class="fw-bold sp-title">Catalogue &amp; Analytics</h5>
+                    <p class="text-muted mb-0">Gérer les produits et suivre les dépenses globales.</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,102 @@
+﻿@using System.Security.Claims
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SmartPurchase</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SmartPurchase.styles.css" asp-append-version="true" />
+</head>
+<body class="@ViewData["BodyClass"]">
+    <header>
+        <nav class="navbar navbar-expand-md navbar-dark sp-navbar shadow-sm py-0">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2 py-2 fw-bold" asp-controller="Home" asp-action="Index">
+                    <svg width="26" height="26" fill="none" viewBox="0 0 64 64">
+                        <path d="M27 37 L15 25 L31 9 L45 23 L38 30" stroke="#ffffff" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter"/>
+                        <path d="M37 27 L49 39 L33 55 L19 41 L26 34" stroke="#dfb065" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter"/>
+                        <path d="M21 31 L29 39" stroke="#ffffff" stroke-width="6.5" stroke-linecap="square"/>
+                        <path d="M43 33 L35 25" stroke="#dfb065" stroke-width="6.5" stroke-linecap="square"/>
+                    </svg>
+                    <span>Smart<span class="sp-gold">Purchase</span></span>
+                </a>
+
+                <button class="navbar-toggler my-2" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse justify-content-between" id="mainNavbar">
+                    <ul class="navbar-nav ms-md-3">
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(currentController == "Home" ? "active" : "")"
+                                   asp-controller="Home" asp-action="Index">Accueil</a>
+                            </li>
+
+                            @if (User.IsInRole("Employe"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Demandes" && currentAction != "Create" ? "active" : "")"
+                                       asp-controller="Demandes" asp-action="MesDemandes">Mes demandes</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Demandes" && currentAction == "Create" ? "active" : "")"
+                                       asp-controller="Demandes" asp-action="Create">Créer une demande</a>
+                                </li>
+                            }
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav align-items-center py-2 py-md-0">
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            var role = User.FindFirst(ClaimTypes.Role)?.Value;
+                            var roleLabel = role switch
+                            {
+                                "Employe" => "Employé",
+                                "AgentAchat" => "Agent d'achat",
+                                _ => role
+                            };
+                            <li class="nav-item me-3 text-white d-flex align-items-center gap-2">
+                                <span class="small fw-semibold">@User.Identity.Name</span>
+                                <span class="sp-role-badge">@roleLabel</span>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    <button type="submit" class="sp-logout-btn">Déconnexion</button>
+                                </form>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    @await RenderSectionAsync("Hero", required: false)
+
+    <div class="container">
+        <main role="main" class="@(IsSectionDefined("Hero") ? "pb-4" : "pt-4 pb-4")">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer sp-footer">
+        <div class="container small">
+            &copy; 2026 - SmartPurchase - Gestion des Achats et Approvisionnements
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

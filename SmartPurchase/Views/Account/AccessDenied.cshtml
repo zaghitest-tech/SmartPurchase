@@ -1,0 +1,27 @@
+﻿@{
+    ViewData["Title"] = "Accès refusé";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-7 col-lg-5">
+        <div class="sp-card p-4 text-center">
+            <div class="sp-icon-circle mx-auto mb-3" style="width:56px;height:56px;">
+                <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+                </svg>
+            </div>
+            <h4 class="fw-bold sp-title mb-2">Accès refusé</h4>
+            <p class="text-muted small mb-4">
+                Votre compte actuel n'a pas l'autorisation d'accéder à cette page.
+                Déconnectez-vous et connectez-vous avec un compte autorisé (ex : Administrateur pour le Dashboard).
+            </p>
+            <div class="d-flex justify-content-center gap-2">
+                <a asp-controller="Home" asp-action="Index" class="btn sp-btn-outline">Retour à l'accueil</a>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                    <button type="submit" class="btn sp-btn-primary">Changer de compte</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

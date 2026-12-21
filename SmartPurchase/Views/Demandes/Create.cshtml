@@ -1,0 +1,330 @@
+@using System.Globalization
+@{
+    ViewData["Title"] = "Nouvelle demande d'achat";
+    var produits = ViewBag.Produits as List<SmartPurchase.Models.Produit>
+                   ?? new List<SmartPurchase.Models.Produit>();
+}
+
+@section Hero {
+    <section class="sp-hero-banner">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="fw-bold mb-1">Nouvelle demande d'achat</h2>
+                    <p class="mb-0 text-white-50">Renseignez le motif et les produits souhaités</p>
+                </div>
+                <div class="col-md-4 d-none d-md-flex justify-content-end">
+                    <svg width="160" height="92" viewBox="0 0 180 104" fill="none" aria-hidden="true">
+                        <rect x="24" y="12" width="40" height="50" rx="6" fill="rgba(255,255,255,0.14)" stroke="rgba(223,176,101,0.55)" />
+                        <line x1="33" y1="26" x2="54" y2="26" stroke="#dfb065" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="33" y1="36" x2="54" y2="36" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2.5" stroke-linecap="round" />
+                        <line x1="33" y1="46" x2="48" y2="46" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2.5" stroke-linecap="round" />
+                        <rect x="112" y="18" width="52" height="34" rx="6" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.28)" />
+                        <rect x="120" y="25" width="36" height="6" rx="3" fill="#dfb065" />
+                        <rect x="120" y="36" width="24" height="5" rx="2.5" fill="#ffffff" fill-opacity="0.55" />
+                        <circle cx="92" cy="36" r="11" fill="#dfb065" />
+                        <path d="M74 68 C74 56 110 56 110 68 Z" fill="#ffffff" fill-opacity="0.9" />
+                        <rect x="64" y="64" width="56" height="26" rx="4" fill="#fbf8f1" />
+                        <rect x="70" y="69" width="44" height="16" rx="2" fill="#e6dccf" />
+                        <rect x="20" y="88" width="144" height="6" rx="3" fill="rgba(223,176,101,0.35)" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="sp-stepper-pill">
+            <div class="sp-step-inline">
+                <div class="sp-step-inline-item">
+                    <span class="sp-step-inline-circle active">
+                        <svg width="13" height="13" fill="none" stroke="#dfb065" stroke-width="2.8" viewBox="0 0 24 24">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                    </span>
+                    <span class="fw-bold sp-title">Demande</span>
+                </div>
+                <div class="sp-step-inline-line"></div>
+                <div class="sp-step-inline-item">
+                    <span class="sp-step-inline-circle">2</span>
+                    <span class="text-muted">Validation</span>
+                </div>
+                <div class="sp-step-inline-line"></div>
+                <div class="sp-step-inline-item">
+                    <span class="sp-step-inline-circle">3</span>
+                    <span class="text-muted">Commande</span>
+                </div>
+                <div class="sp-step-inline-line"></div>
+                <div class="sp-step-inline-item">
+                    <span class="sp-step-inline-circle">4</span>
+                    <span class="text-muted">Réception</span>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger shadow-sm mb-3">@ViewBag.Error</div>
+}
+
+<form asp-action="Create" method="post" id="demandeForm">
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+            <div class="sp-card p-4">
+                <a asp-action="MesDemandes" class="text-decoration-none text-muted small d-inline-block mb-3">
+                    &larr; Retour à mes demandes
+                </a>
+
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="sp-section-badge">1</span>
+                    <h6 class="fw-bold sp-title mb-0">1. Informations</h6>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Motif *</label>
+                    <input type="text" name="motif" class="form-control"
+                           placeholder="Ex : Équipement pour la nouvelle équipe technique - Écrans et ordinateurs" required />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold small d-block">Priorité *</label>
+                    <div class="sp-priority-group">
+                        <div>
+                            <input type="radio" id="prioNormale" name="priorite" value="Normale" class="sp-priority-input" checked />
+                            <label for="prioNormale" class="sp-priority-pill">
+                                <span class="sp-priority-dot">
+                                    <svg width="10" height="10" fill="none" stroke="#6b1525" stroke-width="3" viewBox="0 0 24 24">
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                </span>
+                                Normale
+                            </label>
+                        </div>
+                        <div>
+                            <input type="radio" id="prioUrgente" name="priorite" value="Urgente" class="sp-priority-input" />
+                            <label for="prioUrgente" class="sp-priority-pill">
+                                <span class="sp-priority-dot">
+                                    <svg width="10" height="10" fill="none" stroke="#6b1525" stroke-width="3" viewBox="0 0 24 24">
+                                        <polyline points="20 6 9 17 4 12" />
+                                    </svg>
+                                </span>
+                                Urgente
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="sp-section-badge">2</span>
+                    <h6 class="fw-bold sp-title mb-0">2. Produits demandés</h6>
+                </div>
+
+                <div id="lignesContainer" class="d-flex flex-column gap-2 mb-3">
+                    <div class="sp-ligne-row ligne-item">
+                        <div class="d-flex flex-wrap flex-md-nowrap align-items-center gap-2 gap-md-3">
+                            <div class="flex-grow-1 w-100 w-md-auto">
+                                <select name="produitIds" class="form-select form-select-sm sp-product-select" required>
+                                    <option value="" data-prix="0">-- Choisir un produit --</option>
+                                    @foreach (var p in produits)
+                                    {
+                                        <option value="@p.Id" data-prix="@p.PrixEstimatif.ToString(CultureInfo.InvariantCulture)">
+                                            @p.Reference - @p.Designation
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <div class="sp-qty-box">
+                                    <button type="button" class="sp-qty-btn btn-qty-minus" aria-label="Diminuer">-</button>
+                                    <input type="number" name="quantites" class="sp-qty-input" value="1" min="1" required />
+                                    <button type="button" class="sp-qty-btn btn-qty-plus" aria-label="Augmenter">+</button>
+                                </div>
+                            </div>
+                            <div class="small text-muted text-end text-nowrap sp-unit-price" style="min-width: 84px;">
+                                0,00 DH
+                            </div>
+                            <div class="fw-bold small sp-title text-end text-nowrap sp-line-subtotal" style="min-width: 90px;">
+                                0,00 DH
+                            </div>
+                            <div class="flex-shrink-0 ms-auto ms-md-0">
+                                <button type="button" class="sp-trash-btn btn-supprimer-ligne" title="Supprimer">
+                                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <polyline points="3 6 5 6 21 6" />
+                                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                                        <path d="M10 11v6" />
+                                        <path d="M14 11v6" />
+                                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn sp-btn-dashed" onclick="ajouterLigne()">
+                    + Ajouter un produit
+                </button>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="sp-card p-4">
+                <h5 class="fw-bold sp-title mb-3">Récapitulatif</h5>
+
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">Lignes :</span>
+                    <strong id="recapLignes">1</strong>
+                </div>
+                <div class="d-flex justify-content-between small mb-3">
+                    <span class="text-muted">Articles :</span>
+                    <strong id="recapArticles">1</strong>
+                </div>
+
+                <hr />
+
+                <div class="small text-muted mb-1">Total estimé</div>
+                <div class="fs-3 fw-bold sp-title mb-1" id="recapTotal">0,00 DH</div>
+                <p class="text-muted mb-4" style="font-size: 0.78rem;">
+                    Calculé sur la base des prix estimatifs du catalogue
+                </p>
+
+                <button type="submit" class="btn sp-btn-primary w-100 mb-2">
+                    Envoyer la demande
+                </button>
+                <a asp-action="MesDemandes" class="btn sp-btn-outline w-100">
+                    Annuler
+                </a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        function formatDH(montant) {
+            return montant.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " DH";
+        }
+
+        function updateRecap() {
+            const container = document.getElementById("lignesContainer");
+            if (!container) return;
+
+            const rows = container.querySelectorAll(".ligne-item");
+            let totalArticles = 0;
+            let totalMontant = 0;
+
+            rows.forEach(function (row) {
+                const select = row.querySelector("select");
+                const input = row.querySelector("input[type='number']");
+                const unitLabel = row.querySelector(".sp-unit-price");
+                const subLabel = row.querySelector(".sp-line-subtotal");
+
+                let prix = 0;
+                if (select instanceof HTMLSelectElement && select.selectedIndex >= 0) {
+                    const opt = select.options[select.selectedIndex];
+                    const rawPrix = opt ? opt.getAttribute("data-prix") : "0";
+                    prix = parseFloat(rawPrix || "0") || 0;
+                }
+
+                let qte = 1;
+                if (input instanceof HTMLInputElement) {
+                    qte = Math.max(1, parseInt(input.value || "1", 10) || 1);
+                }
+
+                const sousTotal = prix * qte;
+                totalArticles += qte;
+                totalMontant += sousTotal;
+
+                if (unitLabel) unitLabel.textContent = formatDH(prix);
+                if (subLabel) subLabel.textContent = formatDH(sousTotal);
+            });
+
+            const recapLignes = document.getElementById("recapLignes");
+            const recapArticles = document.getElementById("recapArticles");
+            const recapTotal = document.getElementById("recapTotal");
+
+            if (recapLignes) recapLignes.textContent = String(rows.length);
+            if (recapArticles) recapArticles.textContent = String(totalArticles);
+            if (recapTotal) recapTotal.textContent = formatDH(totalMontant);
+        }
+
+        function ajouterLigne() {
+            const container = document.getElementById("lignesContainer");
+            if (!container) return;
+
+            const firstRow = container.querySelector(".ligne-item");
+            if (!firstRow) return;
+
+            const newRow = firstRow.cloneNode(true);
+            if (!(newRow instanceof HTMLElement)) return;
+
+            const select = newRow.querySelector("select");
+            if (select instanceof HTMLSelectElement) select.value = "";
+
+            const input = newRow.querySelector("input[type='number']");
+            if (input instanceof HTMLInputElement) input.value = "1";
+
+            container.appendChild(newRow);
+            updateRecap();
+        }
+
+        const lignesContainer = document.getElementById("lignesContainer");
+
+        lignesContainer?.addEventListener("change", function (e) {
+            if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) {
+                updateRecap();
+            }
+        });
+
+        lignesContainer?.addEventListener("input", function (e) {
+            if (e.target instanceof HTMLInputElement) {
+                updateRecap();
+            }
+        });
+
+        lignesContainer?.addEventListener("click", function (e) {
+            if (!(e.target instanceof Element)) return;
+
+            const row = e.target.closest(".ligne-item");
+            if (!row) return;
+
+            const minusBtn = e.target.closest(".btn-qty-minus");
+            if (minusBtn) {
+                const input = row.querySelector("input[type='number']");
+                if (input instanceof HTMLInputElement) {
+                    const val = parseInt(input.value || "1", 10) || 1;
+                    input.value = String(Math.max(1, val - 1));
+                    updateRecap();
+                }
+                return;
+            }
+
+            const plusBtn = e.target.closest(".btn-qty-plus");
+            if (plusBtn) {
+                const input = row.querySelector("input[type='number']");
+                if (input instanceof HTMLInputElement) {
+                    const val = parseInt(input.value || "1", 10) || 1;
+                    input.value = String(val + 1);
+                    updateRecap();
+                }
+                return;
+            }
+
+            const delBtn = e.target.closest(".btn-supprimer-ligne");
+            if (delBtn && lignesContainer) {
+                if (lignesContainer.querySelectorAll(".ligne-item").length > 1) {
+                    row.remove();
+                    updateRecap();
+                } else {
+                    alert("Une demande doit contenir au moins un produit.");
+                }
+            }
+        });
+
+        updateRecap();
+    </script>
+}

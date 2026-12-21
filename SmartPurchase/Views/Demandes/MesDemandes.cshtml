@@ -1,0 +1,163 @@
+@model IEnumerable<SmartPurchase.Models.DemandeAchat>
+@{
+    ViewData["Title"] = "Mes demandes d'achat";
+    ViewData["BodyClass"] = "sp-md-body";
+}
+
+@section Hero {
+    <section class="sp-md-hero">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h2 class="fw-bold mb-1 text-white">Mes demandes d'achat</h2>
+                    <p class="mb-0 text-white-50">Suivez l'état d'avancement de vos demandes de matériel</p>
+                </div>
+                <a asp-action="Create" class="btn sp-btn-gold-outline">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    <span>Nouvelle demande</span>
+                </a>
+            </div>
+        </div>
+    </section>
+}
+
+<div class="sp-md-overlap">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="sp-md-card text-center p-5">
+            <div class="mb-3 d-flex justify-content-center">
+                <svg width="88" height="88" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                    <circle cx="48" cy="48" r="42" fill="#F6F0E4" stroke="#E5DCCB" stroke-width="2" />
+                    <rect x="30" y="24" width="36" height="46" rx="5" fill="#ffffff" stroke="#6B0F1A" stroke-width="2" />
+                    <line x1="38" y1="36" x2="58" y2="36" stroke="#D4A24C" stroke-width="2.5" stroke-linecap="round" />
+                    <line x1="38" y1="45" x2="58" y2="45" stroke="#D8CFC2" stroke-width="2.5" stroke-linecap="round" />
+                    <line x1="38" y1="54" x2="50" y2="54" stroke="#D8CFC2" stroke-width="2.5" stroke-linecap="round" />
+                    <circle cx="64" cy="64" r="11" fill="#6B0F1A" stroke="#ffffff" stroke-width="2.5" />
+                    <line x1="64" y1="59" x2="64" y2="69" stroke="#D4A24C" stroke-width="2.2" stroke-linecap="round" />
+                    <line x1="59" y1="64" x2="69" y2="64" stroke="#D4A24C" stroke-width="2.2" stroke-linecap="round" />
+                </svg>
+            </div>
+            <h5 class="sp-title fw-bold mb-3">Aucune demande pour le moment</h5>
+            <div>
+                <a asp-action="Create" class="btn sp-btn-primary">
+                    Créer ma première demande
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        var derniere = Model.First();
+        <div class="sp-md-card sp-md-stepper-card p-3 p-md-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <small class="text-muted fw-semibold">
+                    Suivi de votre dernière demande :
+                    <a asp-action="Details" asp-route-id="@derniere.Id" class="sp-title text-decoration-none fw-bold">@derniere.Reference</a>
+                </small>
+                <small class="text-muted">@derniere.Motif</small>
+            </div>
+            <partial name="_DemandeStepper" model="derniere.Statut" />
+        </div>
+
+        <div class="sp-md-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table align-middle sp-md-table mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Référence</th>
+                            <th>Date</th>
+                            <th>Motif</th>
+                            <th>Priorité</th>
+                            <th>Articles</th>
+                            <th>Montant estimé</th>
+                            <th>Statut</th>
+                            <th class="text-end pe-4">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model)
+                        {
+                            var rowStatutClass = d.Statut switch
+                            {
+                                "En attente" => "sp-row-attente",
+                                "Validée" => "sp-row-validee",
+                                "Refusée" => "sp-row-refusee",
+                                "Commandée" => "sp-row-commandee",
+                                "Terminée" => "sp-row-terminee",
+                                _ => ""
+                            };
+
+                            var pillStatutClass = d.Statut switch
+                            {
+                                "En attente" => "sp-pill-attente",
+                                "Validée" => "sp-pill-validee",
+                                "Refusée" => "sp-pill-refusee",
+                                "Commandée" => "sp-pill-commandee",
+                                "Terminée" => "sp-pill-terminee",
+                                _ => "sp-pill-normale"
+                            };
+
+                            <tr class="@rowStatutClass">
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="sp-doc-icon" aria-hidden="true">
+                                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                                <polyline points="14 2 14 8 20 8" />
+                                                <line x1="8" y1="13" x2="16" y2="13" />
+                                                <line x1="8" y1="17" x2="13" y2="17" />
+                                            </svg>
+                                        </span>
+                                        <span class="fw-semibold">@d.Reference</span>
+                                    </div>
+                                </td>
+                                <td>@d.DateDemande.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@d.Motif</td>
+                                <td>
+                                    @if (d.Priorite == "Urgente")
+                                    {
+                                        <span class="sp-pill sp-pill-urgente">
+                                            <span class="sp-pill-dot"></span>
+                                            <span>Urgente</span>
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="sp-pill sp-pill-normale">
+                                            <span class="sp-pill-dot"></span>
+                                            <span>Normale</span>
+                                        </span>
+                                    }
+                                </td>
+                                <td>@d.Lignes.Count ligne(s)</td>
+                                <td class="sp-md-montant">@d.CalculerMontantEstime().ToString("N2") DH</td>
+                                <td>
+                                    <span class="sp-pill @pillStatutClass">
+                                        <span class="sp-pill-dot"></span>
+                                        <span>@d.Statut</span>
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a asp-action="Details" asp-route-id="@d.Id" class="btn btn-sm sp-btn-details-outline">
+                                        Détails
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
