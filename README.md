@@ -44,6 +44,8 @@ SmartPurchase/
 | **Agent d'achat** | Gestion fournisseurs/tarifs, bons de commande, réceptions et mise à jour du stock | À venir |
 | **Administrateur** | Gestion des utilisateurs, services, catalogue produits et tableau de bord global | À venir |
 
+> Pour le détail complet de toutes les tâches restantes (contrôleurs, vues, règles métier et tests), consultez [docs/ROADMAP.md](docs/ROADMAP.md).
+
 ---
 
 ## Comptes de test (`DbSeeder`)
