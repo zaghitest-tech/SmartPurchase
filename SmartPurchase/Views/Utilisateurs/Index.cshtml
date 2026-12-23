@@ -1,0 +1,125 @@
+@model IEnumerable<SmartPurchase.Models.Utilisateur>
+@{
+    ViewData["Title"] = "Gestion des Utilisateurs";
+    ViewData["BodyClass"] = "sp-md-body";
+}
+
+@section Hero {
+    <section class="sp-admin-hero">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h2 class="fw-bold mb-1 text-white">Gestion des Utilisateurs</h2>
+                    <p class="mb-0 text-white-50">Créez et administrez les comptes et rôles de l'entreprise</p>
+                </div>
+                <div class="d-flex align-items-center gap-4">
+                    <svg class="d-none d-lg-block" width="110" height="68" viewBox="0 0 120 74" fill="none" aria-hidden="true">
+                        <circle cx="42" cy="24" r="12" fill="rgba(255,255,255,0.18)" stroke="#D4A24C" stroke-width="1.8" />
+                        <path d="M22 60 C22 45 62 45 62 60" stroke="#ffffff" stroke-opacity="0.8" stroke-width="2" fill="rgba(255,255,255,0.08)" />
+                        <circle cx="78" cy="28" r="10" fill="rgba(212,162,76,0.22)" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.6" />
+                        <path d="M62 60 C62 48 94 48 94 60" stroke="#D4A24C" stroke-width="1.8" fill="rgba(212,162,76,0.1)" />
+                    </svg>
+                    <a asp-action="Create" class="btn sp-btn-gold-outline">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        <span>Nouvel utilisateur</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<div class="sp-md-overlap">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="sp-md-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle sp-md-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Nom complet</th>
+                        <th>Email</th>
+                        <th>Rôle</th>
+                        <th>Service</th>
+                        <th>Statut</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        var roleLabel = u.Role switch
+                        {
+                            "Employe" => "Employé",
+                            "AgentAchat" => "Agent d'achat",
+                            _ => u.Role
+                        };
+
+                        var rolePillClass = u.Role switch
+                        {
+                            "Administrateur" => "sp-pill-role-admin",
+                            "Responsable" => "sp-pill-role-resp",
+                            "AgentAchat" => "sp-pill-role-agent",
+                            _ => "sp-pill-role-emp"
+                        };
+
+                        var p1 = string.IsNullOrWhiteSpace(u.Prenom) ? "" : u.Prenom.Trim()[..1].ToUpper();
+                        var p2 = string.IsNullOrWhiteSpace(u.Nom) ? "" : u.Nom.Trim()[..1].ToUpper();
+                        var initiales = string.IsNullOrEmpty(p1 + p2) ? "?" : p1 + p2;
+
+                        <tr class="@(u.Actif ? "sp-row-validee" : "sp-row-refusee")">
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="sp-avatar-circle">@initiales</span>
+                                    <span class="fw-semibold">@u.NomComplet</span>
+                                </div>
+                            </td>
+                            <td class="text-muted">@u.Email</td>
+                            <td>
+                                <span class="sp-pill @rolePillClass">
+                                    <span class="sp-pill-dot"></span>
+                                    <span>@roleLabel</span>
+                                </span>
+                            </td>
+                            <td>@(u.Service?.Nom ?? "-")</td>
+                            <td>
+                                <span class="sp-pill @(u.Actif ? "sp-pill-validee" : "sp-pill-refusee")">
+                                    <span class="sp-pill-dot"></span>
+                                    <span>@(u.Actif ? "Actif" : "Désactivé")</span>
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-sm sp-btn-details-outline me-1">
+                                    Modifier
+                                </a>
+                                <form asp-action="ToggleActif" asp-route-id="@u.Id" method="post" class="d-inline">
+                                    <button type="submit"
+                                            class="btn btn-sm rounded-pill px-3 @(u.Actif ? "btn-outline-danger" : "btn-outline-success")">
+                                        @(u.Actif ? "Désactiver" : "Activer")
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

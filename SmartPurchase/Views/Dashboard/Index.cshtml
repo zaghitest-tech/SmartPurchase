@@ -1,0 +1,210 @@
+@using System.Globalization
+@model SmartPurchase.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["BodyClass"] = "sp-md-body";
+
+    var segments = new[]
+    {
+        new { Label = "En attente", Count = Model.DemandesEnAttente, Color = "#e5a93b" },
+        new { Label = "Validée", Count = Model.DemandesValidees, Color = "#2f9e62" },
+        new { Label = "Refusée", Count = Model.DemandesRefusees, Color = "#d64545" },
+        new { Label = "Commandée", Count = Model.DemandesCommandees, Color = "#6b1525" },
+        new { Label = "Terminée", Count = Model.DemandesTerminees, Color = "#198754" }
+    };
+
+    const double radius = 68;
+    const double circumference = 2 * Math.PI * radius;
+    double cumulativeOffset = 0;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h3 class="fw-bold sp-title mb-1">Dashboard</h3>
+        <p class="text-muted small mb-0">Consultation en lecture seule &mdash; Vue globale Administrateur</p>
+    </div>
+    <div class="text-end no-print">
+        <button type="button" class="btn sp-btn-outline btn-sm d-inline-flex align-items-center gap-2" onclick="window.print()">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="12" y1="18" x2="12" y2="12" />
+                <polyline points="9 15 12 18 15 15" />
+            </svg>
+            Exporter PDF
+        </button>
+        <div class="text-muted mt-1" style="font-size: 0.78rem;">
+            Mis à jour à @Model.DateMiseAJour.ToString("HH:mm")
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="sp-md-card p-3 h-100">
+            <div class="sp-kpi-icon mb-2">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+            </div>
+            <div class="fs-3 fw-bold sp-title">@Model.TotalUtilisateurs</div>
+            <div class="text-muted small">Utilisateurs</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="sp-md-card p-3 h-100">
+            <div class="sp-kpi-icon mb-2">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <rect x="4" y="2" width="16" height="20" rx="2" ry="2" />
+                    <path d="M9 22v-4h6v4" />
+                    <line x1="8" y1="6" x2="8.01" y2="6" />
+                    <line x1="16" y1="6" x2="16.01" y2="6" />
+                    <line x1="12" y1="6" x2="12.01" y2="6" />
+                    <line x1="8" y1="10" x2="8.01" y2="10" />
+                    <line x1="16" y1="10" x2="16.01" y2="10" />
+                    <line x1="12" y1="10" x2="12.01" y2="10" />
+                </svg>
+            </div>
+            <div class="fs-3 fw-bold sp-title">@Model.TotalServices</div>
+            <div class="text-muted small">Services</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="sp-md-card p-3 h-100">
+            <div class="sp-kpi-icon mb-2">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                </svg>
+            </div>
+            <div class="fs-3 fw-bold sp-title">@Model.TotalDemandes</div>
+            <div class="text-muted small">Total demandes</div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="sp-md-card p-3 h-100">
+            <div class="sp-kpi-icon mb-2">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+                    <line x1="1" y1="10" x2="23" y2="10" />
+                </svg>
+            </div>
+            <div class="fs-3 fw-bold sp-title">@Model.TotalDepense.ToString("N2") DH</div>
+            <div class="text-muted small">Total dépensé (Commandes)</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="sp-md-card p-4 h-100 d-flex flex-column justify-content-between">
+            <h6 class="fw-bold sp-title mb-3">Demandes par Statut</h6>
+
+            <div class="d-flex justify-content-center my-2">
+                <svg width="190" height="190" viewBox="0 0 180 180" aria-label="Répartition des demandes par statut">
+                    <circle cx="90" cy="90" r="68" fill="none" stroke="#efe8dc" stroke-width="28" />
+
+                    @if (Model.TotalDemandes > 0)
+                    {
+                        <g transform="rotate(-90 90 90)">
+                            @foreach (var seg in segments.Where(s => s.Count > 0))
+                            {
+                                var length = (double)seg.Count / Model.TotalDemandes * circumference;
+                                var gap = Math.Max(0, circumference - length);
+                                var dashArray = $"{length.ToString("F2", CultureInfo.InvariantCulture)} {gap.ToString("F2", CultureInfo.InvariantCulture)}";
+                                var dashOffset = (-cumulativeOffset).ToString("F2", CultureInfo.InvariantCulture);
+                                cumulativeOffset += length;
+
+                                <circle cx="90" cy="90" r="68" fill="none"
+                                        stroke="@seg.Color" stroke-width="28"
+                                        stroke-dasharray="@dashArray"
+                                        stroke-dashoffset="@dashOffset" />
+                            }
+                        </g>
+                    }
+
+                    <text x="90" y="86" text-anchor="middle" font-size="24" font-weight="700" fill="#540d1b">
+                        @Model.TotalDemandes
+                    </text>
+                    <text x="90" y="106" text-anchor="middle" font-size="11" fill="#6d5d53">
+                        Demande@(Model.TotalDemandes > 1 ? "s" : "")
+                    </text>
+                </svg>
+            </div>
+
+            <div class="row g-2 mt-2 small">
+                @foreach (var seg in segments)
+                {
+                    var pct = Model.TotalDemandes > 0
+                        ? Math.Round((double)seg.Count / Model.TotalDemandes * 100, 0)
+                        : 0;
+                    <div class="col-6 d-flex align-items-center gap-2">
+                        <span class="sp-legend-dot" style="background-color:@seg.Color;"></span>
+                        <span>@seg.Label (<strong>@seg.Count</strong> - @pct%)</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="sp-md-card p-4 h-100">
+            <h6 class="fw-bold sp-title mb-3">Budget annuel vs Montant dépensé par Service</h6>
+
+            @if (!Model.BudgetsParService.Any())
+            {
+                <p class="text-muted mb-0">Aucun service configuré pour le moment.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle sp-md-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Service</th>
+                                <th class="text-end">Budget Annuel</th>
+                                <th class="text-end">Montant Dépensé</th>
+                                <th style="min-width: 190px;">Consommation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.BudgetsParService)
+                            {
+                                var widthPct = Math.Min(100m, item.PourcentageConsommation);
+                                var barColor = item.PourcentageConsommation >= 90m ? "#d64545" : "#6b1525";
+
+                                <tr>
+                                    <td class="fw-semibold">@item.ServiceNom</td>
+                                    <td class="text-end">@item.BudgetAnnuel.ToString("N2") DH</td>
+                                    <td class="text-end sp-md-montant">@item.MontantDepense.ToString("N2") DH</td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress flex-grow-1 sp-progress">
+                                                <div class="progress-bar" role="progressbar"
+                                                     style="width: @widthPct.ToString("0.#", CultureInfo.InvariantCulture)%; background-color: @barColor;"
+                                                     aria-valuenow="@item.PourcentageConsommation.ToString("0.#", CultureInfo.InvariantCulture)"
+                                                     aria-valuemin="0" aria-valuemax="100">
+                                                </div>
+                                            </div>
+                                            <span class="fw-semibold small text-nowrap" style="min-width: 48px; text-align: right;">
+                                                @item.PourcentageConsommation.ToString("0.#")%
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

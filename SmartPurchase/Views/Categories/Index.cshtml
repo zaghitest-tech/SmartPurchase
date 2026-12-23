@@ -1,0 +1,96 @@
+﻿@model IEnumerable<SmartPurchase.Models.Categorie>
+@{
+    ViewData["Title"] = "Gestion des Catégories";
+    ViewData["BodyClass"] = "sp-md-body";
+}
+
+@section Hero {
+    <section class="sp-admin-hero">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h2 class="fw-bold mb-1 text-white">Gestion des Catégories</h2>
+                    <p class="mb-0 text-white-50">Organisez les familles de produits du catalogue</p>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <a asp-controller="Produits" asp-action="Index" class="btn sp-btn-hero-light">
+                        &larr; Retour au catalogue
+                    </a>
+                    <a asp-action="Create" class="btn sp-btn-gold-outline">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        <span>Ajouter une catégorie</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<div class="sp-md-overlap">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="sp-md-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle sp-md-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Libellé de la catégorie</th>
+                        <th>Produits associés</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr class="sp-row-commandee">
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="sp-doc-icon" aria-hidden="true">
+                                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                                        </svg>
+                                    </span>
+                                    <span class="fw-semibold">@c.Libelle</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="sp-pill sp-pill-normale">
+                                    <span class="sp-pill-dot"></span>
+                                    <span>@c.Produits.Count produit(s)</span>
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm sp-btn-details-outline me-1">
+                                    Modifier
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette catégorie ?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                        Supprimer
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -142,6 +142,42 @@ body {
 .sp-badge-refusee { background-color: #d64545; color: #ffffff; }
 .sp-badge-terminee { background-color: #198754; color: #ffffff; }
 
+/* Dashboard Administrateur */
+.sp-kpi-icon {
+  color: #D4A24C;
+}
+
+.sp-legend-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.sp-progress {
+  height: 10px;
+  background-color: #efe9e0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+@media print {
+  header, footer, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    margin-bottom: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sp-md-card {
+    box-shadow: none !important;
+    border-color: #d8cfc3 !important;
+  }
+}
+
 /* Barre de progression des demandes (Stepper 4 étapes) */
 .sp-stepper {
   display: flex;
@@ -625,3 +661,55 @@ body {
   border-color: #c28f39;
   color: #2b060c !important;
 }
+
+/* Decoration pages Admin (Hero + Avatars + Badges Roles) */
+.sp-admin-hero {
+  background: linear-gradient(125deg, #3A0911 0%, #6B0F1A 100%);
+  border-radius: 0 0 24px 24px;
+  box-shadow: 0 12px 30px rgba(58, 9, 17, 0.16);
+  min-height: 185px;
+  padding: 1.9rem 0 4.6rem 0;
+  color: #ffffff;
+}
+
+.sp-btn-hero-light {
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 0.55rem 1.1rem;
+  font-weight: 600;
+  transition: all 150ms ease;
+}
+
+.sp-btn-hero-light:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: #ffffff;
+}
+
+.sp-avatar-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #F6F0E4;
+  color: #6B0F1A;
+  border: 1.5px solid #D4A24C;
+  font-weight: 700;
+  font-size: 0.76rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sp-pill-role-admin { background-color: #f5e6e8; color: #6B0F1A; }
+.sp-pill-role-admin .sp-pill-dot { background-color: #6B0F1A; }
+
+.sp-pill-role-resp { background-color: #fef3c7; color: #92400e; }
+.sp-pill-role-resp .sp-pill-dot { background-color: #d99b26; }
+
+.sp-pill-role-agent { background-color: #e6eff8; color: #1e4268; }
+.sp-pill-role-agent .sp-pill-dot { background-color: #2b6cb0; }
+
+.sp-pill-role-emp { background-color: #f3efe8; color: #5b5248; }
+.sp-pill-role-emp .sp-pill-dot { background-color: #8c8275; }

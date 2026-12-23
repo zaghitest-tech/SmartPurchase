@@ -160,10 +160,10 @@
                     <div class="d-flex align-items-start gap-3 mb-3">
                         <div class="sp-icon-circle">
                             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                                <polyline points="14 2 14 8 20 8"/>
-                                <line x1="12" y1="18" x2="12" y2="12"/>
-                                <line x1="9" y1="15" x2="15" y2="15"/>
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                                <line x1="12" y1="18" x2="12" y2="12" />
+                                <line x1="9" y1="15" x2="15" y2="15" />
                             </svg>
                         </div>
                         <div>
@@ -182,8 +182,8 @@
                     <div class="d-flex align-items-start gap-3 mb-3">
                         <div class="sp-icon-circle">
                             <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <polyline points="9 11 12 14 22 4"/>
-                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                                <polyline points="9 11 12 14 22 4" />
+                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
                             </svg>
                         </div>
                         <div>
@@ -237,21 +237,41 @@
     {
         <div class="row g-3">
             <div class="col-md-4">
-                <div class="sp-md-card p-4 h-100">
-                    <h5 class="fw-bold sp-title">Utilisateurs &amp; Rôles</h5>
-                    <p class="text-muted mb-0">Gérer les comptes des employés, responsables et agents.</p>
+                <div class="sp-md-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="fw-bold sp-title">Utilisateurs &amp; Rôles</h5>
+                        <p class="text-muted">Gérer les comptes des employés, responsables et agents.</p>
+                    </div>
+                    <a asp-controller="Utilisateurs" asp-action="Index" class="btn sp-btn-primary w-100">
+                        Gérer les utilisateurs
+                    </a>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="sp-md-card p-4 h-100">
-                    <h5 class="fw-bold sp-title">Services</h5>
-                    <p class="text-muted mb-0">Configurer les départements et leurs budgets annuels.</p>
+                <div class="sp-md-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="fw-bold sp-title">Services</h5>
+                        <p class="text-muted">Configurer les départements et leurs budgets annuels.</p>
+                    </div>
+                    <a asp-controller="Services" asp-action="Index" class="btn sp-btn-primary w-100">
+                        Gérer les services
+                    </a>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="sp-md-card p-4 h-100">
-                    <h5 class="fw-bold sp-title">Catalogue &amp; Analytics</h5>
-                    <p class="text-muted mb-0">Gérer les produits et suivre les dépenses globales.</p>
+                <div class="sp-md-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="fw-bold sp-title">Catalogue &amp; Analytics</h5>
+                        <p class="text-muted">Gérer les produits et suivre les dépenses globales.</p>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <a asp-controller="Produits" asp-action="Index" class="btn sp-btn-primary">
+                            Gérer les produits
+                        </a>
+                        <a asp-controller="Dashboard" asp-action="Index" class="btn sp-btn-outline">
+                            Ouvrir le Dashboard
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>

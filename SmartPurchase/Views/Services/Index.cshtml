@@ -1,0 +1,108 @@
+﻿@model IEnumerable<SmartPurchase.Models.Service>
+@{
+    ViewData["Title"] = "Gestion des Services";
+    ViewData["BodyClass"] = "sp-md-body";
+}
+
+@section Hero {
+    <section class="sp-admin-hero">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h2 class="fw-bold mb-1 text-white">Gestion des Services</h2>
+                    <p class="mb-0 text-white-50">Consultez les départements et leurs budgets annuels</p>
+                </div>
+                <div class="d-flex align-items-center gap-4">
+                    <svg class="d-none d-lg-block" width="104" height="68" viewBox="0 0 110 74" fill="none" aria-hidden="true">
+                        <rect x="20" y="14" width="38" height="48" rx="4" fill="rgba(255,255,255,0.12)" stroke="#D4A24C" stroke-width="1.8" />
+                        <rect x="58" y="26" width="30" height="36" rx="4" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.55)" stroke-width="1.6" />
+                        <line x1="29" y1="26" x2="49" y2="26" stroke="#D4A24C" stroke-width="2" />
+                        <line x1="29" y1="35" x2="49" y2="35" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2" />
+                        <line x1="29" y1="44" x2="49" y2="44" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2" />
+                        <rect x="34" y="51" width="10" height="11" fill="#D4A24C" />
+                    </svg>
+                    <a asp-action="Create" class="btn sp-btn-gold-outline">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        <span>Ajouter un service</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<div class="sp-md-overlap">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="sp-md-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle sp-md-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Nom du service</th>
+                        <th>Budget annuel</th>
+                        <th>Utilisateurs</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr class="sp-row-commandee">
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="sp-doc-icon" aria-hidden="true">
+                                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <rect x="4" y="2" width="16" height="20" rx="2" />
+                                            <line x1="9" y1="6" x2="9.01" y2="6" />
+                                            <line x1="15" y1="6" x2="15.01" y2="6" />
+                                            <line x1="9" y1="10" x2="9.01" y2="10" />
+                                            <line x1="15" y1="10" x2="15.01" y2="10" />
+                                            <path d="M9 22v-4h6v4" />
+                                        </svg>
+                                    </span>
+                                    <span class="fw-semibold">@s.Nom</span>
+                                </div>
+                            </td>
+                            <td class="sp-md-montant">@s.BudgetAnnuel.ToString("N2") DH</td>
+                            <td>
+                                <span class="sp-pill sp-pill-normale">
+                                    <span class="sp-pill-dot"></span>
+                                    <span>@s.Utilisateurs.Count utilisateur(s)</span>
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm sp-btn-details-outline me-1">
+                                    Modifier
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce service ?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                        Supprimer
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

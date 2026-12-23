@@ -1,0 +1,68 @@
+﻿@model SmartPurchase.Models.Produit
+@{
+    ViewData["Title"] = "Nouveau produit";
+    ViewData["BodyClass"] = "sp-md-body";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold sp-title mb-0">Nouveau produit</h3>
+            <a asp-action="Index" class="btn btn-sm sp-btn-outline">&larr; Retour</a>
+        </div>
+
+        <div class="sp-md-card p-4">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="Reference" class="form-label fw-semibold">Référence *</label>
+                        <input asp-for="Reference" class="form-control" placeholder="Ex : IT-ECR-003" />
+                        <span asp-validation-for="Reference" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="Designation" class="form-label fw-semibold">Désignation *</label>
+                        <input asp-for="Designation" class="form-control" placeholder="Ex : Écran Dell 27 pouces" />
+                        <span asp-validation-for="Designation" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="CategorieId" class="form-label fw-semibold">Catégorie *</label>
+                        <select asp-for="CategorieId" asp-items="ViewBag.Categories" class="form-select">
+                            <option value="">-- Choisir une catégorie --</option>
+                        </select>
+                        <span asp-validation-for="CategorieId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PrixEstimatif" class="form-label fw-semibold">Prix estimatif (DH) *</label>
+                        <input asp-for="PrixEstimatif" type="number" step="0.01" min="0.01" class="form-control" />
+                        <span asp-validation-for="PrixEstimatif" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Stock initial</label>
+                        <input type="number" name="quantiteInitiale" value="0" min="0" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Seuil d'alerte</label>
+                        <input type="number" name="seuilAlerte" value="5" min="0" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn sp-btn-outline">Annuler</a>
+                    <button type="submit" class="btn sp-btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

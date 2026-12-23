@@ -1,0 +1,87 @@
+@model SmartPurchase.Models.UtilisateurFormViewModel
+@{
+    ViewData["Title"] = "Modifier l'utilisateur";
+    ViewData["BodyClass"] = "sp-md-body";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="fw-bold sp-title mb-0">Modifier l'utilisateur</h3>
+            <a asp-action="Index" class="btn btn-sm sp-btn-outline">&larr; Retour</a>
+        </div>
+
+        <div class="sp-md-card p-4">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="Role" />
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="mb-3">
+                    <small class="text-muted d-block">Rôle</small>
+                    <span class="sp-pill sp-pill-commandee">
+                        <span class="sp-pill-dot"></span>
+                        <span>@Model.Role</span>
+                    </span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Prenom" class="form-label fw-semibold">Prénom *</label>
+                        <input asp-for="Prenom" class="form-control" />
+                        <span asp-validation-for="Prenom" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Nom" class="form-label fw-semibold">Nom *</label>
+                        <input asp-for="Nom" class="form-control" />
+                        <span asp-validation-for="Nom" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label fw-semibold">Email *</label>
+                        <input asp-for="Email" type="email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="MotDePasse" class="form-label fw-semibold">Nouveau mot de passe</label>
+                        <input asp-for="MotDePasse" type="password" class="form-control" placeholder="Laisser vide pour ne pas changer" />
+                        <span asp-validation-for="MotDePasse" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ServiceId" class="form-label fw-semibold">Service</label>
+                    <select asp-for="ServiceId" asp-items="ViewBag.Services" class="form-select">
+                        <option value="">-- Aucun --</option>
+                    </select>
+                    <span asp-validation-for="ServiceId" class="text-danger small"></span>
+                </div>
+
+                @if (Model.Role == "Employe")
+                {
+                    <div class="mb-3">
+                        <label asp-for="Poste" class="form-label fw-semibold">Poste</label>
+                        <input asp-for="Poste" class="form-control" />
+                        <span asp-validation-for="Poste" class="text-danger small"></span>
+                    </div>
+                }
+
+                <div class="form-check form-switch mb-4">
+                    <input asp-for="Actif" class="form-check-input" />
+                    <label asp-for="Actif" class="form-check-label fw-semibold">Compte actif</label>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn sp-btn-outline">Annuler</a>
+                    <button type="submit" class="btn sp-btn-primary">Mettre à jour</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

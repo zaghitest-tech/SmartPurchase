@@ -19,10 +19,10 @@
             <div class="container">
                 <a class="navbar-brand d-flex align-items-center gap-2 py-2 fw-bold" asp-controller="Home" asp-action="Index">
                     <svg width="26" height="26" fill="none" viewBox="0 0 64 64">
-                        <path d="M27 37 L15 25 L31 9 L45 23 L38 30" stroke="#ffffff" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter"/>
-                        <path d="M37 27 L49 39 L33 55 L19 41 L26 34" stroke="#dfb065" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter"/>
-                        <path d="M21 31 L29 39" stroke="#ffffff" stroke-width="6.5" stroke-linecap="square"/>
-                        <path d="M43 33 L35 25" stroke="#dfb065" stroke-width="6.5" stroke-linecap="square"/>
+                        <path d="M27 37 L15 25 L31 9 L45 23 L38 30" stroke="#ffffff" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M37 27 L49 39 L33 55 L19 41 L26 34" stroke="#dfb065" stroke-width="6.5" stroke-linecap="square" stroke-linejoin="miter" />
+                        <path d="M21 31 L29 39" stroke="#ffffff" stroke-width="6.5" stroke-linecap="square" />
+                        <path d="M43 33 L35 25" stroke="#dfb065" stroke-width="6.5" stroke-linecap="square" />
                     </svg>
                     <span>Smart<span class="sp-gold">Purchase</span></span>
                 </a>
@@ -50,6 +50,26 @@
                                 <li class="nav-item">
                                     <a class="nav-link @(currentController == "Demandes" && currentAction == "Create" ? "active" : "")"
                                        asp-controller="Demandes" asp-action="Create">Créer une demande</a>
+                                </li>
+                            }
+
+                            @if (User.IsInRole("Administrateur"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Services" ? "active" : "")"
+                                       asp-controller="Services" asp-action="Index">Services</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Produits" ? "active" : "")"
+                                       asp-controller="Produits" asp-action="Index">Catalogue</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Utilisateurs" ? "active" : "")"
+                                       asp-controller="Utilisateurs" asp-action="Index">Utilisateurs</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Dashboard" ? "active" : "")"
+                                       asp-controller="Dashboard" asp-action="Index">Dashboard</a>
                                 </li>
                             }
                         }
