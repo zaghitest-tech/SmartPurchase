@@ -119,7 +119,123 @@ namespace SmartPurchase.Controllers
             if (User.IsInRole("Employe") && demande.EmployeId != GetCurrentUserId())
                 return Forbid();
 
+            // حماية: المسؤول يشوف غير طلبات القسم ديالو فقط
+            if (User.IsInRole("Responsable"))
+            {
+                var respServiceId = await GetCurrentUserServiceIdAsync();
+                if (demande.Employe?.ServiceId != respServiceId)
+                    return Forbid();
+            }
+
             return View(demande);
+        }
+
+        private async Task<int?> GetCurrentUserServiceIdAsync()
+        {
+            return await _context.Utilisateurs
+                .Where(u => u.Id == GetCurrentUserId())
+                .Select(u => u.ServiceId)
+                .FirstOrDefaultAsync();
+        }
+
+        private async Task<(DemandeAchat? Demande, IActionResult? ErrorResult)> GetDemandeForResponsableAsync(int id)
+        {
+            var demande = await _context.DemandesAchat
+                .Include(d => d.Employe)
+                .FirstOrDefaultAsync(d => d.Id == id);
+
+            if (demande == null)
+                return (null, NotFound());
+
+            var respServiceId = await GetCurrentUserServiceIdAsync();
+            if (demande.Employe?.ServiceId != respServiceId)
+                return (null, Forbid());
+
+            return (demande, null);
+        }
+
+        // 5. صفحة المسؤول: عرض طلبات القسم ديالو للموافقة أو الرفض
+        [Authorize(Roles = "Responsable")]
+        [HttpGet]
+        public async Task<IActionResult> AValider()
+        {
+            int userId = GetCurrentUserId();
+            var responsable = await _context.Utilisateurs
+                .Include(u => u.Service)
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (responsable?.ServiceId == null)
+                return Forbid();
+
+            var demandesService = await _context.DemandesAchat
+                .Where(d => d.Employe != null && d.Employe.ServiceId == responsable.ServiceId)
+                .Include(d => d.Employe)
+                .Include(d => d.Responsable)
+                .Include(d => d.Lignes)
+                    .ThenInclude(l => l.Produit)
+                .OrderBy(d => d.Statut == "En attente" ? 0 : 1)
+                .ThenByDescending(d => d.DateDemande)
+                .ToListAsync();
+
+            ViewBag.ServiceNom = responsable.Service?.Nom ?? "-";
+            ViewBag.BudgetAnnuel = responsable.Service?.BudgetAnnuel ?? 0m;
+            ViewBag.BudgetEngage = demandesService
+                .Where(d => d.Statut == "Validée" || d.Statut == "Commandée" || d.Statut == "Terminée")
+                .Sum(d => d.CalculerMontantEstime());
+
+            return View(demandesService);
+        }
+
+        // 6. موافقة المسؤول على طلب شراء
+        [Authorize(Roles = "Responsable")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Valider(int id)
+        {
+            var (demande, error) = await GetDemandeForResponsableAsync(id);
+            if (error != null) return error;
+
+            try
+            {
+                demande!.Valider(GetCurrentUserId());
+                await _context.SaveChangesAsync();
+                TempData["Success"] = $"La demande {demande.Reference} a été validée avec succès.";
+            }
+            catch (DemandeDejaTraiteeException ex)
+            {
+                TempData["Error"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(AValider));
+        }
+
+        // 7. رفض المسؤول لطلب شراء مع سبب الرفض الإجباري
+        [Authorize(Roles = "Responsable")]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Refuser(int id, string motifRefus)
+        {
+            if (string.IsNullOrWhiteSpace(motifRefus))
+            {
+                TempData["Error"] = "Le motif du refus est obligatoire.";
+                return RedirectToAction(nameof(AValider));
+            }
+
+            var (demande, error) = await GetDemandeForResponsableAsync(id);
+            if (error != null) return error;
+
+            try
+            {
+                demande!.Refuser(GetCurrentUserId(), motifRefus.Trim());
+                await _context.SaveChangesAsync();
+                TempData["Success"] = $"La demande {demande.Reference} a été refusée.";
+            }
+            catch (DemandeDejaTraiteeException ex)
+            {
+                TempData["Error"] = ex.Message;
+            }
+
+            return RedirectToAction(nameof(AValider));
         }
     }
 }

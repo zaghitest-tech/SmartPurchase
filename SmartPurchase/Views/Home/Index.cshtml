@@ -202,10 +202,14 @@
     {
         <div class="row g-3">
             <div class="col-md-6">
-                <div class="sp-md-card p-4 h-100">
-                    <h5 class="fw-bold sp-title">Validation des demandes</h5>
-                    <p class="text-muted">Examiner les demandes de votre service pour les valider ou refuser.</p>
-                    <span class="badge bg-secondary">Prochaine étape</span>
+                <div class="sp-md-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="fw-bold sp-title">Validation des demandes</h5>
+                        <p class="text-muted">Examiner les demandes de votre service pour les valider ou refuser.</p>
+                    </div>
+                    <a asp-controller="Demandes" asp-action="AValider" class="btn sp-btn-primary w-100">
+                        Consulter les demandes
+                    </a>
                 </div>
             </div>
         </div>
@@ -214,21 +218,41 @@
     {
         <div class="row g-3">
             <div class="col-md-4">
-                <div class="sp-md-card p-4 h-100">
-                    <h5 class="fw-bold sp-title">Fournisseurs &amp; Tarifs</h5>
-                    <p class="text-muted mb-0">Gérer les fournisseurs et comparer leurs prix.</p>
+                <div class="sp-md-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="fw-bold sp-title">Fournisseurs &amp; Tarifs</h5>
+                        <p class="text-muted">Gérer les fournisseurs et comparer leurs prix.</p>
+                    </div>
+                    <a asp-controller="Fournisseurs" asp-action="Index" class="btn sp-btn-primary w-100">
+                        Gérer les fournisseurs
+                    </a>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="sp-md-card p-4 h-100">
-                    <h5 class="fw-bold sp-title">Commandes</h5>
-                    <p class="text-muted mb-0">Passer les bons de commande aux fournisseurs.</p>
+                <div class="sp-md-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="fw-bold sp-title">Commandes</h5>
+                        <p class="text-muted">Passer les bons de commande aux fournisseurs.</p>
+                    </div>
+                    <a asp-controller="Commandes" asp-action="Index" class="btn sp-btn-primary w-100">
+                        Gérer les commandes
+                    </a>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="sp-md-card p-4 h-100">
-                    <h5 class="fw-bold sp-title">Réceptions &amp; Stock</h5>
-                    <p class="text-muted mb-0">Enregistrer les livraisons et mettre à jour le stock.</p>
+                <div class="sp-md-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="fw-bold sp-title">Réceptions &amp; Stock</h5>
+                        <p class="text-muted">Enregistrer les livraisons et mettre à jour le stock.</p>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <a asp-controller="Receptions" asp-action="Index" class="btn sp-btn-primary">
+                            Gérer les réceptions
+                        </a>
+                        <a asp-controller="Receptions" asp-action="Stock" class="btn sp-btn-outline">
+                            Consulter le stock
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>

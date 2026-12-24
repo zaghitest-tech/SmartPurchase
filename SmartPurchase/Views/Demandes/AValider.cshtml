@@ -1,0 +1,227 @@
+﻿@using System.Globalization
+@model IEnumerable<SmartPurchase.Models.DemandeAchat>
+@{
+    ViewData["Title"] = "Demandes à valider";
+    ViewData["BodyClass"] = "sp-md-body";
+
+    string serviceNom = ViewBag.ServiceNom as string ?? "-";
+    decimal budgetAnnuel = ViewBag.BudgetAnnuel is decimal b ? b : 0m;
+    decimal budgetEngage = ViewBag.BudgetEngage is decimal e ? e : 0m;
+    decimal soldeDisponible = budgetAnnuel - budgetEngage;
+    decimal pctBudget = budgetAnnuel > 0 ? Math.Min(100m, Math.Round((budgetEngage / budgetAnnuel) * 100m, 1)) : 0m;
+    int nbEnAttente = Model.Count(d => d.Statut == "En attente");
+}
+
+@section Hero {
+    <section class="sp-admin-hero">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h2 class="fw-bold mb-1 text-white">Validation des demandes</h2>
+                    <p class="mb-0 text-white-50">Service @serviceNom &mdash; Examinez et traitez les demandes de votre équipe</p>
+                </div>
+                <div class="sp-btn-gold-outline" style="cursor: default;">
+                    <span>@nbEnAttente demande(s) en attente</span>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<div class="sp-md-overlap">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- بطاقة متابعة ميزانية القسم -->
+    <div class="sp-md-card p-4 mb-4">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-3">
+                <small class="text-muted d-block">Budget annuel (@serviceNom)</small>
+                <strong class="fs-5 sp-title">@budgetAnnuel.ToString("N2") DH</strong>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted d-block">Montant engagé</small>
+                <strong class="fs-5 text-dark">@budgetEngage.ToString("N2") DH</strong>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted d-block">Solde disponible</small>
+                <strong class="fs-5 @(soldeDisponible < 0 ? "text-danger" : "text-success")">
+                    @soldeDisponible.ToString("N2") DH
+                </strong>
+            </div>
+            <div class="col-md-3">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="text-muted">Consommation</span>
+                    <span class="fw-semibold">@pctBudget.ToString("0.#")%</span>
+                </div>
+                <div class="progress sp-progress">
+                    <div class="progress-bar" role="progressbar"
+                         style="width: @pctBudget.ToString("0.#", CultureInfo.InvariantCulture)%; background-color: @(pctBudget >= 90m ? "#d64545" : "#6b1525");">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="sp-md-card text-center p-5">
+            <h5 class="sp-title fw-bold mb-1">Aucune demande pour votre service</h5>
+            <p class="text-muted mb-0">Les demandes soumises par les employés de votre service apparaîtront ici.</p>
+        </div>
+    }
+    else
+    {
+        <div class="sp-md-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table align-middle sp-md-table mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Référence</th>
+                            <th>Demandeur</th>
+                            <th>Date</th>
+                            <th>Motif</th>
+                            <th>Priorité</th>
+                            <th>Montant estimé</th>
+                            <th>Statut</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model)
+                        {
+                            var rowStatutClass = d.Statut switch
+                            {
+                                "En attente" => "sp-row-attente",
+                                "Validée" => "sp-row-validee",
+                                "Refusée" => "sp-row-refusee",
+                                "Commandée" => "sp-row-commandee",
+                                "Terminée" => "sp-row-terminee",
+                                _ => ""
+                            };
+
+                            var pillStatutClass = d.Statut switch
+                            {
+                                "En attente" => "sp-pill-attente",
+                                "Validée" => "sp-pill-validee",
+                                "Refusée" => "sp-pill-refusee",
+                                "Commandée" => "sp-pill-commandee",
+                                "Terminée" => "sp-pill-terminee",
+                                _ => "sp-pill-normale"
+                            };
+
+                            <tr class="@rowStatutClass">
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="sp-doc-icon" aria-hidden="true">
+                                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                                <polyline points="14 2 14 8 20 8" />
+                                            </svg>
+                                        </span>
+                                        <span class="fw-semibold">@d.Reference</span>
+                                    </div>
+                                </td>
+                                <td>@(d.Employe?.NomComplet ?? "-")</td>
+                                <td>@d.DateDemande.ToString("dd/MM/yyyy")</td>
+                                <td>@d.Motif</td>
+                                <td>
+                                    <span class="sp-pill @(d.Priorite == "Urgente" ? "sp-pill-urgente" : "sp-pill-normale")">
+                                        <span class="sp-pill-dot"></span>
+                                        <span>@d.Priorite</span>
+                                    </span>
+                                </td>
+                                <td class="sp-md-montant">@d.CalculerMontantEstime().ToString("N2") DH</td>
+                                <td>
+                                    <span class="sp-pill @pillStatutClass">
+                                        <span class="sp-pill-dot"></span>
+                                        <span>@d.Statut</span>
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4 text-nowrap">
+                                    <a asp-action="Details" asp-route-id="@d.Id" class="btn btn-sm sp-btn-details-outline me-1">
+                                        Détails
+                                    </a>
+                                    @if (d.Statut == "En attente")
+                                    {
+                                        <form asp-action="Valider" asp-route-id="@d.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('Confirmer la validation de cette demande ?');">
+                                            <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 me-1">
+                                                Valider
+                                            </button>
+                                        </form>
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger rounded-pill px-3 btn-open-refus"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#refusModal"
+                                                data-demande-id="@d.Id"
+                                                data-demande-ref="@d.Reference">
+                                            Refuser
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Modal ديال سبب الرفض الإجباري -->
+<div class="modal fade" id="refusModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content sp-md-card border-0">
+            <form asp-action="Refuser" method="post">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold sp-title" id="refusModalTitle">Refuser la demande</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="refusDemandeId" />
+                    <label for="motifRefusInput" class="form-label fw-semibold">Motif du refus *</label>
+                    <textarea id="motifRefusInput" name="motifRefus" class="form-control" rows="3"
+                              placeholder="Expliquez la raison du refus..." required></textarea>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn sp-btn-outline" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-danger rounded-pill px-4">Confirmer le refus</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll(".btn-open-refus").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                if (!(btn instanceof HTMLElement)) return;
+                const id = btn.getAttribute("data-demande-id") || "";
+                const refDemande = btn.getAttribute("data-demande-ref") || "";
+
+                const idInput = document.getElementById("refusDemandeId");
+                const titleEl = document.getElementById("refusModalTitle");
+                const motifEl = document.getElementById("motifRefusInput");
+
+                if (idInput instanceof HTMLInputElement) idInput.value = id;
+                if (titleEl) titleEl.textContent = "Refuser la demande " + refDemande;
+                if (motifEl instanceof HTMLTextAreaElement) motifEl.value = "";
+            });
+        });
+    </script>
+}

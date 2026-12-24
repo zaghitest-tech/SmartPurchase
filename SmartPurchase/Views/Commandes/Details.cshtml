@@ -1,0 +1,81 @@
+@model SmartPurchase.Models.Commande
+@{
+    ViewData["Title"] = $"Commande - {Model.NumeroCommande}";
+    ViewData["BodyClass"] = "sp-md-body";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h3 class="fw-bold sp-title mb-0">Bon de commande @Model.NumeroCommande</h3>
+        <small class="text-muted">Émis le @Model.DateCommande.ToString("dd/MM/yyyy à HH:mm") par @(Model.AgentAchat?.NomComplet ?? "-")</small>
+    </div>
+    <div class="d-flex gap-2 no-print">
+        <button type="button" class="btn btn-sm sp-btn-outline" onclick="window.print()">Imprimer / PDF</button>
+        <a asp-action="Index" class="btn btn-sm sp-btn-outline">&larr; Retour</a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show no-print">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="sp-md-card p-4 mb-4">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <small class="text-muted d-block">Fournisseur</small>
+            <strong>@(Model.Fournisseur?.Nom ?? "-")</strong>
+            <div class="small text-muted">@Model.Fournisseur?.Telephone &bull; @Model.Fournisseur?.Email</div>
+        </div>
+        <div class="col-md-4">
+            <small class="text-muted d-block">Demande d'origine</small>
+            <strong>@(Model.DemandeAchat?.Reference ?? "-")</strong>
+            <div class="small text-muted">Service : @(Model.DemandeAchat?.Employe?.Service?.Nom ?? "-")</div>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <small class="text-muted d-block">Statut</small>
+            <span class="sp-pill sp-pill-commandee">
+                <span class="sp-pill-dot"></span>
+                <span>@Model.Statut</span>
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="sp-md-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table align-middle sp-md-table mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-4">Référence</th>
+                    <th>Désignation</th>
+                    <th>Prix unitaire</th>
+                    <th>Quantité commandée</th>
+                    <th class="text-end pe-4">Sous-total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ligne in Model.Lignes)
+                {
+                    var sousTotal = ligne.PrixUnitaire * ligne.QuantiteCommandee;
+                    <tr>
+                        <td class="ps-4 fw-semibold">@ligne.Produit?.Reference</td>
+                        <td>@ligne.Produit?.Designation</td>
+                        <td>@ligne.PrixUnitaire.ToString("N2") DH</td>
+                        <td>@ligne.QuantiteCommandee</td>
+                        <td class="text-end pe-4 fw-semibold sp-md-montant">@sousTotal.ToString("N2") DH</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot class="table-light">
+                <tr>
+                    <th colspan="4" class="text-end">Total commande :</th>
+                    <th class="text-end pe-4 fs-5 sp-md-montant">@Model.MontantTotal.ToString("N2") DH</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>

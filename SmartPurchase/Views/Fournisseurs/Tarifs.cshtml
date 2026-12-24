@@ -1,0 +1,108 @@
+@model SmartPurchase.Models.Fournisseur
+@{
+    ViewData["Title"] = $"Tarifs - {Model.Nom}";
+    ViewData["BodyClass"] = "sp-md-body";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold sp-title mb-0">Tarifs de @Model.Nom</h3>
+        <small class="text-muted">@Model.Telephone &bull; @Model.Email &bull; @Model.Adresse</small>
+    </div>
+    <a asp-action="Index" class="btn btn-sm sp-btn-outline">&larr; Retour aux fournisseurs</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="sp-md-card p-4">
+            <h5 class="fw-bold sp-title mb-3">Ajouter / Mettre à jour un tarif</h5>
+            <form asp-action="AjouterTarif" method="post">
+                <input type="hidden" name="fournisseurId" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Produit *</label>
+                    <select name="produitId" asp-items="ViewBag.Produits" class="form-select" required>
+                        <option value="">-- Choisir un produit --</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Prix unitaire (DH) *</label>
+                    <input type="number" name="prixUnitaire" step="0.01" min="0.01" class="form-control" required />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Délai de livraison (jours) *</label>
+                    <input type="number" name="delaiLivraisonJours" value="3" min="1" class="form-control" required />
+                </div>
+
+                <button type="submit" class="btn sp-btn-primary w-100">Enregistrer le tarif</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="sp-md-card overflow-hidden">
+            <div class="p-3 px-4 border-bottom bg-white fw-bold sp-title">
+                Catalogue tarifaire du fournisseur (@Model.Tarifs.Count)
+            </div>
+            @if (!Model.Tarifs.Any())
+            {
+                <div class="p-4 text-center text-muted">
+                    Aucun tarif enregistré pour ce fournisseur.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle sp-md-table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Référence</th>
+                                <th>Produit</th>
+                                <th>Prix unitaire</th>
+                                <th>Délai</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var t in Model.Tarifs.OrderBy(x => x.Produit?.Designation))
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-semibold">@t.Produit?.Reference</td>
+                                    <td>@t.Produit?.Designation</td>
+                                    <td class="sp-md-montant">@t.PrixUnitaire.ToString("N2") DH</td>
+                                    <td>@t.DelaiLivraisonJours jour(s)</td>
+                                    <td class="text-end pe-4">
+                                        <form asp-action="SupprimerTarif" asp-route-id="@t.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('Supprimer ce tarif ?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                                Supprimer
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
