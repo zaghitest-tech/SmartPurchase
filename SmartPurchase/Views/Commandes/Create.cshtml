@@ -1,0 +1,183 @@
+@using System.Globalization
+@model SmartPurchase.Models.DemandeAchat
+@{
+    ViewData["Title"] = $"Nouvelle commande - {Model.Reference}";
+    ViewData["BodyClass"] = "sp-md-body";
+    var fournisseurs = ViewBag.Fournisseurs as List<SmartPurchase.Models.Fournisseur>
+                       ?? new List<SmartPurchase.Models.Fournisseur>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold sp-title mb-0">Passer commande pour @Model.Reference</h3>
+        <small class="text-muted">
+            Demandeur : @(Model.Employe?.NomComplet ?? "-") (@(Model.Employe?.Service?.Nom ?? "-")) &bull; Motif : @Model.Motif
+        </small>
+    </div>
+    <a asp-action="Index" class="btn btn-sm sp-btn-outline">&larr; Retour</a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- مقارنة عروض الموردين المتوفرة للمنتجات المطلوبة -->
+<div class="sp-md-card p-4 mb-4">
+    <h6 class="fw-bold sp-title mb-3">Comparatif des tarifs fournisseurs disponibles</h6>
+    <div class="row g-3">
+        @foreach (var ligne in Model.Lignes)
+        {
+            var offres = ligne.Produit?.TarifsFournisseurs.OrderBy(t => t.PrixUnitaire).ToList()
+                         ?? new List<SmartPurchase.Models.TarifFournisseur>();
+            <div class="col-md-6">
+                <div class="p-3 rounded-3 border" style="background-color:#faf6ee;">
+                    <div class="fw-semibold mb-2">@ligne.Produit?.Reference - @ligne.Produit?.Designation</div>
+                    @if (!offres.Any())
+                    {
+                        <small class="text-muted">Aucun tarif fournisseur enregistré (prix estimatif : @((ligne.Produit?.PrixEstimatif ?? 0).ToString("N2")) DH)</small>
+                    }
+                    else
+                    {
+                        <ul class="list-unstyled small mb-0">
+                            @foreach (var offre in offres)
+                            {
+                                <li>
+                                    <strong>@offre.Fournisseur?.Nom</strong> :
+                                    <span class="sp-md-montant">@offre.PrixUnitaire.ToString("N2") DH</span>
+                                    <span class="text-muted">(délai : @offre.DelaiLivraisonJours j)</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<form asp-action="Create" method="post">
+    <input type="hidden" name="demandeId" value="@Model.Id" />
+
+    <div class="sp-md-card p-4 mb-4">
+        <div class="row g-3 align-items-end mb-4">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Fournisseur choisi *</label>
+                <select name="fournisseurId" id="fournisseurSelect" class="form-select" required>
+                    <option value="">-- Choisir un fournisseur --</option>
+                    @foreach (var f in fournisseurs)
+                    {
+                        <option value="@f.Id">@f.Nom</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <small class="text-muted d-block">Total estimé de la commande</small>
+                <span class="fs-4 fw-bold sp-title" id="totalCommandeLabel">0,00 DH</span>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle sp-md-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th style="width: 130px;">Quantité</th>
+                        <th style="width: 190px;">Prix unitaire négocié (DH)</th>
+                        <th class="text-end" style="width: 160px;">Sous-total</th>
+                    </tr>
+                </thead>
+                <tbody id="lignesCommandeBody">
+                    @foreach (var ligne in Model.Lignes)
+                    {
+                        var tarifsAttr = string.Join(",",
+                            (ligne.Produit?.TarifsFournisseurs ?? Enumerable.Empty<SmartPurchase.Models.TarifFournisseur>())
+                            .Select(t => $"{t.FournisseurId}:{t.PrixUnitaire.ToString(CultureInfo.InvariantCulture)}"));
+                        var prixDefaut = (ligne.Produit?.PrixEstimatif ?? 1m).ToString("0.00", CultureInfo.InvariantCulture);
+
+                        <tr class="cmd-row" data-tarifs="@tarifsAttr" data-defaut="@prixDefaut">
+                            <td>
+                                <input type="hidden" name="produitIds" value="@ligne.ProduitId" />
+                                <div class="fw-semibold">@ligne.Produit?.Designation</div>
+                                <small class="text-muted">@ligne.Produit?.Reference</small>
+                            </td>
+                            <td>
+                                <input type="number" name="quantites" class="form-control form-control-sm cmd-qte"
+                                       value="@ligne.QuantiteDemandee" min="1" required />
+                            </td>
+                            <td>
+                                <input type="number" name="prixUnitaires" class="form-control form-control-sm cmd-prix"
+                                       value="@prixDefaut" step="0.01" min="0.01" required />
+                            </td>
+                            <td class="text-end fw-bold sp-md-montant cmd-sous-total">0,00 DH</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a asp-action="Index" class="btn sp-btn-outline">Annuler</a>
+            <button type="submit" class="btn sp-btn-primary px-4">Confirmer et émettre la commande</button>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        function formatDH(val) {
+            return val.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " DH";
+        }
+
+        function recalculerCommande() {
+            let total = 0;
+            document.querySelectorAll(".cmd-row").forEach(function (row) {
+                const qteEl = row.querySelector(".cmd-qte");
+                const prixEl = row.querySelector(".cmd-prix");
+                const subEl = row.querySelector(".cmd-sous-total");
+
+                const qte = qteEl instanceof HTMLInputElement ? (parseFloat(qteEl.value) || 0) : 0;
+                const prix = prixEl instanceof HTMLInputElement ? (parseFloat(prixEl.value) || 0) : 0;
+                const sub = qte * prix;
+                total += sub;
+
+                if (subEl) subEl.textContent = formatDH(sub);
+            });
+
+            const totalLabel = document.getElementById("totalCommandeLabel");
+            if (totalLabel) totalLabel.textContent = formatDH(total);
+        }
+
+        const fournisseurSelect = document.getElementById("fournisseurSelect");
+        fournisseurSelect?.addEventListener("change", function () {
+            if (!(fournisseurSelect instanceof HTMLSelectElement)) return;
+            const selectedId = fournisseurSelect.value;
+
+            document.querySelectorAll(".cmd-row").forEach(function (row) {
+                if (!(row instanceof HTMLElement)) return;
+                const tarifsStr = row.getAttribute("data-tarifs") || "";
+                const prixDefaut = row.getAttribute("data-defaut") || "1";
+                const prixEl = row.querySelector(".cmd-prix");
+                if (!(prixEl instanceof HTMLInputElement)) return;
+
+                let prixTrouve = "";
+                tarifsStr.split(",").forEach(function (pair) {
+                    const parts = pair.split(":");
+                    if (parts.length === 2 && parts[0] === selectedId) {
+                        prixTrouve = parts[1];
+                    }
+                });
+
+                prixEl.value = prixTrouve !== "" ? parseFloat(prixTrouve).toFixed(2) : prixDefaut;
+            });
+
+            recalculerCommande();
+        });
+
+        document.getElementById("lignesCommandeBody")?.addEventListener("input", recalculerCommande);
+        recalculerCommande();
+    </script>
+}

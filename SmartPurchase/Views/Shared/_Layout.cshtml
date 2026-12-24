@@ -53,6 +53,34 @@
                                 </li>
                             }
 
+                            @if (User.IsInRole("Responsable"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Demandes" ? "active" : "")"
+                                       asp-controller="Demandes" asp-action="AValider">Demandes à valider</a>
+                                </li>
+                            }
+
+                            @if (User.IsInRole("AgentAchat"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Fournisseurs" ? "active" : "")"
+                                       asp-controller="Fournisseurs" asp-action="Index">Fournisseurs</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Commandes" ? "active" : "")"
+                                       asp-controller="Commandes" asp-action="Index">Commandes</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Receptions" && currentAction != "Stock" ? "active" : "")"
+                                       asp-controller="Receptions" asp-action="Index">Réceptions</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(currentController == "Receptions" && currentAction == "Stock" ? "active" : "")"
+                                       asp-controller="Receptions" asp-action="Stock">Stock</a>
+                                </li>
+                            }
+
                             @if (User.IsInRole("Administrateur"))
                             {
                                 <li class="nav-item">

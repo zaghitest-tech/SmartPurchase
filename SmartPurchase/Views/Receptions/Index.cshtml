@@ -1,0 +1,148 @@
+@model IEnumerable<SmartPurchase.Models.Reception>
+@{
+    ViewData["Title"] = "Réceptions des commandes";
+    ViewData["BodyClass"] = "sp-md-body";
+    var commandesEnAttente = ViewBag.CommandesEnAttente as List<SmartPurchase.Models.Commande>
+                             ?? new List<SmartPurchase.Models.Commande>();
+}
+
+@section Hero {
+    <section class="sp-admin-hero">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h2 class="fw-bold mb-1 text-white">Réceptions des Commandes</h2>
+                    <p class="mb-0 text-white-50">Enregistrez les livraisons fournisseurs et mettez le stock à jour</p>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <a asp-action="Stock" class="btn sp-btn-hero-light">
+                        Consulter le stock
+                    </a>
+                    <div class="sp-btn-gold-outline" style="cursor: default;">
+                        <span>@commandesEnAttente.Count commande(s) à réceptionner</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<div class="sp-md-overlap">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- 1. أوامر الشراء المنتظرة للاستلام -->
+    <div class="sp-md-card overflow-hidden mb-4">
+        <div class="p-3 px-4 border-bottom bg-white">
+            <h5 class="fw-bold sp-title mb-0">Commandes en attente de livraison (@commandesEnAttente.Count)</h5>
+        </div>
+
+        @if (!commandesEnAttente.Any())
+        {
+            <div class="p-4 text-center text-muted">
+                Toutes les commandes ont déjà été livrées.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle sp-md-table mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">N° Commande</th>
+                            <th>Demande</th>
+                            <th>Fournisseur</th>
+                            <th>Date commande</th>
+                            <th>Statut</th>
+                            <th class="text-end pe-4">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in commandesEnAttente)
+                        {
+                            var pillClass = c.Statut == "Partiellement reçue" ? "sp-pill-attente" : "sp-pill-commandee";
+                            <tr class="@(c.Statut == "Partiellement reçue" ? "sp-row-attente" : "sp-row-commandee")">
+                                <td class="ps-4 fw-semibold">@c.NumeroCommande</td>
+                                <td>@(c.DemandeAchat?.Reference ?? "-")</td>
+                                <td>@(c.Fournisseur?.Nom ?? "-")</td>
+                                <td>@c.DateCommande.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <span class="sp-pill @pillClass">
+                                        <span class="sp-pill-dot"></span>
+                                        <span>@c.Statut</span>
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a asp-action="Create" asp-route-commandeId="@c.Id" class="btn btn-sm sp-btn-primary">
+                                        Réceptionner
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <!-- 2. تاريخ وصولات الاستلام -->
+    <div class="sp-md-card overflow-hidden">
+        <div class="p-3 px-4 border-bottom bg-white">
+            <h5 class="fw-bold sp-title mb-0">Historique des réceptions (@Model.Count())</h5>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="p-4 text-center text-muted">
+                Aucune réception enregistrée pour le moment.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle sp-md-table mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">N° Réception</th>
+                            <th>N° Commande</th>
+                            <th>Fournisseur</th>
+                            <th>Date réception</th>
+                            <th>Lignes reçues</th>
+                            <th class="text-end pe-4">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model)
+                        {
+                            <tr class="sp-row-validee">
+                                <td class="ps-4 fw-semibold">@r.NumeroReception</td>
+                                <td>@(r.Commande?.NumeroCommande ?? "-")</td>
+                                <td>@(r.Commande?.Fournisseur?.Nom ?? "-")</td>
+                                <td>@r.DateReception.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@r.Lignes.Count ligne(s)</td>
+                                <td class="text-end pe-4">
+                                    <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm sp-btn-details-outline">
+                                        Bon de réception
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

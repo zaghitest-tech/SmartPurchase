@@ -1,0 +1,79 @@
+@model SmartPurchase.Models.Commande
+@{
+    ViewData["Title"] = $"Réception - {Model.NumeroCommande}";
+    ViewData["BodyClass"] = "sp-md-body";
+    var restes = ViewBag.RestesARecevoir as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold sp-title mb-0">Enregistrer une réception</h3>
+        <small class="text-muted">
+            Commande <strong>@Model.NumeroCommande</strong> &bull; Fournisseur : @(Model.Fournisseur?.Nom ?? "-")
+        </small>
+    </div>
+    <a asp-action="Index" class="btn btn-sm sp-btn-outline">&larr; Retour</a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<form asp-action="Create" method="post">
+    <input type="hidden" name="commandeId" value="@Model.Id" />
+
+    <div class="sp-md-card p-4 mb-4">
+        <div class="table-responsive mb-4">
+            <table class="table align-middle sp-md-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th>Commandée</th>
+                        <th>Reste à recevoir</th>
+                        <th style="width: 180px;">Quantité reçue *</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ligne in Model.Lignes)
+                    {
+                        int reste = restes.GetValueOrDefault(ligne.ProduitId);
+                        <tr>
+                            <td>
+                                <input type="hidden" name="produitIds" value="@ligne.ProduitId" />
+                                <div class="fw-semibold">@ligne.Produit?.Designation</div>
+                                <small class="text-muted">@ligne.Produit?.Reference</small>
+                            </td>
+                            <td>@ligne.QuantiteCommandee</td>
+                            <td>
+                                <span class="sp-pill @(reste > 0 ? "sp-pill-attente" : "sp-pill-validee")">
+                                    <span class="sp-pill-dot"></span>
+                                    <span>@reste restant(s)</span>
+                                </span>
+                            </td>
+                            <td>
+                                <input type="number" name="quantitesRecues"
+                                       class="form-control form-control-sm"
+                                       value="@reste" min="0" max="@reste" required />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Observation (optionnelle)</label>
+            <textarea name="observation" class="form-control" rows="2"
+                      placeholder="Ex : Matériel conforme, emballage intact..."></textarea>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <a asp-action="Index" class="btn sp-btn-outline">Annuler</a>
+            <button type="submit" class="btn sp-btn-primary px-4">Valider la réception &amp; mettre à jour le stock</button>
+        </div>
+    </div>
+</form>
